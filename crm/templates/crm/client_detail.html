@@ -1,0 +1,77 @@
+{% extends 'crm/base.html' %}
+
+{% block title %}{{ client.name }} | Detalle de Cliente{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'client_list' %}" class="text-decoration-none text-secondary"><i class="bi bi-arrow-left me-1"></i>Volver al listado</a>
+</div>
+
+<div class="row g-4">
+    <!-- Información del Cliente -->
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <h4 class="card-title fw-bold mb-3">{{ client.name }}</h4>
+                <p class="mb-2"><strong><i class="bi bi-envelope me-2"></i>Email:</strong> {{ client.email }}</p>
+                <p class="mb-2"><strong><i class="bi bi-telephone me-2"></i>Teléfono:</strong> {{ client.phone|default:"No registrado" }}</p>
+                <p class="mb-2"><strong><i class="bi bi-building me-2"></i>Empresa:</strong> {{ client.company.name|default:"Sin asignar" }}</p>
+                <p class="mb-2"><strong><i class="bi bi-person-badge me-2"></i>Comercial:</strong> {{ client.assigned_to.username|default:"Sin asignar" }}</p>
+                <hr>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'client_update' client.id %}" class="btn btn-warning btn-sm"><i class="bi bi-pencil me-1"></i>Editar Cliente</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Historial de Interacciones -->
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-journal-text me-2"></i>Historial de Interacciones</h5>
+            </div>
+            <div class="card-body">
+                {% for interaction in client.interactions.all %}
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="badge bg-primary">{{ interaction.get_interaction_type_display }}</span>
+                        <small class="text-muted">{{ interaction.date|date:"d/m/Y H:i" }}</small>
+                    </div>
+                    <p class="mb-1 text-dark">{{ interaction.notes }}</p>
+                    <small class="text-muted">Registrado por: <strong>{{ interaction.user.username|default:"Sistema" }}</strong></small>
+                </div>
+                {% empty %}
+                <p class="text-muted my-3 text-center">No hay interacciones registradas con este cliente.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Formulario para agregar Interacción -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-plus-circle me-2"></i>Registrar Nueva Interacción</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{% url 'add_interaction' client.id %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label font-weight-bold">Tipo de interacción</label>
+                        <select name="interaction_type" class="form-select" required>
+                            <option value="CALL">Llamada Telefónica</option>
+                            <option value="EMAIL">Correo Electrónico</option>
+                            <option value="MEETING">Reunión Presencial/Virtual</option>
+                            <option value="NOTE">Nota Interna</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Notas / Detalles</label>
+                        <textarea name="notes" class="form-control" rows="3" required placeholder="Escribe los detalles de la conversación o acuerdo..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-success"><i class="bi bi-save me-1"></i>Guardar Interacción</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
